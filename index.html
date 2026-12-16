@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BrewKita — Craft Coffee &amp; Delivery | Mount Austin, JB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #141916;
+      --bg-app: #F6F4EF;
+      --bg-card: #FFFFFF;
+      --bg-soft: #EDE8DF;
+      --espresso: #231712;
+      --roast: #3D261C;
+      --caramel: #B87333;
+      --caramel-light: #F5E6D6;
+      --forest: #1E3A2F;
+      --forest-light: #E4EFE9;
+      --text-main: #1C1613;
+      --text-muted: #736860;
+      --border: #E5DFD5;
+      --success: #1F7A4C;
+      --danger: #C93B3B;
+      --shadow-sm: 0 4px 14px rgba(35, 23, 18, 0.06);
+      --shadow-md: 0 10px 28px rgba(35, 23, 18, 0.10);
+      --shadow-lg: 0 20px 44px rgba(20, 25, 22, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #24332B, #111513 70%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+    }
+
+    /* Mobile App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 890px;
+      background: var(--bg-app);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        height: 92vh;
+        border-radius: 36px;
+        border: 6px solid #2A312D;
+      }
+    }
+
+    /* Screens */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--bg-app);
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 1;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeSlideIn 0.28s ease;
+    }
+
+    .screen::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Splash Screen */
+    #screen-splash {
+      background: linear-gradient(165deg, #1A2B23 0%, #231712 100%);
+      color: #FFFFFF;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      z-index: 50;
+    }
+
+    .splash-glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(184, 115, 51, 0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .splash-brand {
+      position: relative;
+      z-index: 2;
+      animation: pulseFloat 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .splash-sub {
+      margin-top: 14px;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #D7C6B5;
+      font-weight: 600;
+    }
+
+    .splash-loc {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #9BB0A5;
+    }
+
+    .loader-bar {
+      width: 150px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      margin: 28px auto 0;
+      overflow: hidden;
+    }
+
+    .loader-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #D99B52, #F3D2A2);
+      border-radius: 99px;
+      animation: loadProgress 1.7s ease forwards;
+    }
+
+    @keyframes loadProgress {
+      to { width: 100%; }
+    }
+
+    /* Onboarding Screen */
+    #screen-onboarding {
+      justify-content: space-between;
+      padding: 28px 24px 32px;
+      background: linear-gradient(180deg, #E8EFEA 0%, #F6F4EF 52%);
+    }
+
+    .ob-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .skip-btn {
+      background: rgba(35, 23, 18, 0.07);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--espresso);
+      cursor: pointer;
+    }
+
+    .ob-visual {
+      margin: 14px auto;
+      width: 240px;
+      height: 255px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      background: #1D3127;
+    }
+
+    .ob-visual canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ob-copy {
+      text-align: center;
+    }
+
+    .ob-badge {
+      display: inline-block;
+      background: var(--forest-light);
+      color: var(--forest);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 99px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .ob-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--espresso);
+      margin-bottom: 10px;
+    }
+
+    .ob-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      padding: 0 8px;
+    }
+
+    .ob-dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin: 18px 0;
+    }
+
+    .ob-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: #CFC7BC;
+      transition: all 0.25s ease;
+    }
+
+    .ob-dot.active {
+      width: 24px;
+      background: var(--espresso);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      background: var(--espresso);
+      color: #FFFFFF;
+      border: none;
+      padding: 15px 20px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(35, 23, 18, 0.2);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: #FFFFFF;
+      color: var(--espresso);
+      border: 1.5px solid var(--border);
+      padding: 13px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Sign-In Screen */
+    #screen-signin {
+      padding: 28px 24px 32px;
+      justify-content: space-between;
+      background: #F6F4EF;
+    }
+
+    .signin-header {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .outlet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--forest-light);
+      color: var(--forest);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    .signin-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .signin-card h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .signin-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--espresso);
+      margin-bottom: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--caramel);
+      background: #FFFFFF;
+    }
+
+    .divider-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      margin: 14px 0;
+    }
+
+    .divider-text::before,
+    .divider-text::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Main App Header */
+    .topbar {
+      padding: 16px 20px 12px;
+      background: var(--bg-app);
+      position: sticky;
+      top: 0;
+      z-index: 15;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .location-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #FFFFFF;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .loc-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--forest-light);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .loc-meta {
+      min-width: 0;
+    }
+
+    .loc-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--caramel);
+    }
+
+    .loc-value {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--espresso);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cart-trigger {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--espresso);
+      color: #FFFFFF;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--caramel);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-app);
+    }
+
+    /* Home Content */
+    .content-pad {
+      padding: 0 20px 100px;
+    }
+
+    .greeting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 14px;
+    }
+
+    .greeting-text h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--espresso);
+    }
+
+    .greeting-text p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Promo Banner */
+    .promo-banner {
+      background: linear-gradient(135deg, #1E3A2F 0%, #2B1D16 100%);
+      border-radius: 22px;
+      padding: 18px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .promo-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      color: #F6D5A8;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      letter-spacing: 0.6px;
+      margin-bottom: 7px;
+    }
+
+    .promo-banner h3 {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .promo-banner p {
+      font-size: 12px;
+      color: #D7D2CA;
+      margin-bottom: 10px;
+    }
+
+    .promo-code-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #F5E6D6;
+      color: var(--espresso);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .promo-cup-box {
+      width: 86px;
+      height: 104px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Search & Filter */
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .search-box span {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .cat-pills::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      padding: 9px 15px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-pill.active {
+      background: var(--espresso);
+      color: #FFFFFF;
+      border-color: var(--espresso);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 12px;
+    }
+
+    .section-heading h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--espresso);
+    }
+
+    .section-heading span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Product Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .drink-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .drink-card:active {
+      transform: scale(0.98);
+    }
+
+    .drink-photo-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 4.4;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      background: #1B2E24;
+      margin-bottom: 10px;
+    }
+
+    .drink-photo-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .drink-cat-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(24, 20, 18, 0.72);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .drink-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--espresso);
+      margin-bottom: 3px;
+    }
+
+    .drink-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .drink-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+    }
+
+    .drink-price {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--forest);
+    }
+
+    .add-mini-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--espresso);
+      color: #FFFFFF;
+      border: none;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px 16px;
+      z-index: 20;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+
+    .nav-item.active {
+      color: var(--espresso);
+    }
+
+    .nav-item span.nav-ico {
+      font-size: 18px;
+    }
+
+    /* Customizer Modal & Cart Drawer */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 15, 13, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sheet {
+      width: 100%;
+      max-height: 90%;
+      background: #FFFFFF;
+      border-radius: 28px 28px 0 0;
+      padding: 18px 20px 24px;
+      overflow-y: auto;
+      animation: slideUp 0.26s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(36px); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 99px;
+      background: #DDD6CC;
+      margin: 0 auto 14px;
+    }
+
+    .custom-preview-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .custom-canvas-box {
+      width: 118px;
+      height: 136px;
+      border-radius: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .option-group {
+      margin-bottom: 14px;
+    }
+
+    .option-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--espresso);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .option-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .opt-pill {
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .opt-pill.active {
+      border-color: var(--espresso);
+      background: var(--caramel-light);
+      color: var(--espresso);
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-soft);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+
+    .qty-stepper button {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: none;
+      background: #FFFFFF;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Cart Items */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin: 7px 0;
+      color: var(--text-muted);
+    }
+
+    .summary-row.total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--espresso);
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    /* Tracking & Rewards & Profile Cards */
+    .info-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .map-box {
+      width: 100%;
+      height: 185px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .step-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #E5DFD5;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-dot.done {
+      background: var(--forest);
+    }
+
+    .step-dot.current {
+      background: var(--caramel);
+      box-shadow: 0 0 0 4px rgba(184, 115, 51, 0.22);
+    }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stamp-slot {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 1.5px dashed #C9BFB2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FAF8F4;
+    }
+
+    .stamp-slot.filled {
+      border-style: solid;
+      border-color: var(--forest);
+      background: var(--forest-light);
+    }
+
+    .toast {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--espresso);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 90;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.28s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="toast" class="toast">Added to cart</div>
+
+    <!-- 1. SPLASH SCREEN -->
+    <section id="screen-splash" class="screen active">
+      <div class="splash-glow"></div>
+      <div class="splash-brand" id="splash-logo-mount"></div>
+      <div class="splash-sub">Crafted Daily &bull; Delivered Fresh</div>
+      <div class="splash-loc">Mount Austin Flagship &bull; Johor Bahru</div>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </section>
+
+    <!-- 2. ONBOARDING SCREEN -->
+    <section id="screen-onboarding" class="screen">
+      <div class="ob-top">
+        <div id="ob-top-logo"></div>
+        <button class="skip-btn" onclick="goScreen('screen-signin')">Skip</button>
+      </div>
+
+      <div class="ob-visual">
+        <canvas id="ob-canvas" width="480" height="510"></canvas>
+      </div>
+
+      <div class="ob-copy">
+        <span class="ob-badge" id="ob-badge">MOUNT AUSTIN, JB</span>
+        <h2 class="ob-title" id="ob-title">Freshly Brewed in Taman Mount Austin</h2>
+        <p class="ob-desc" id="ob-desc">Small-batch espresso and ceremonial matcha handcrafted to order at Jalan Austin Heights 8/2.</p>
+        <div class="ob-dots" id="ob-dots">
+          <span class="ob-dot active"></span>
+          <span class="ob-dot"></span>
+          <span class="ob-dot"></span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="ob-next-btn" onclick="nextOnboarding()">Continue</button>
+    </section>
+
+    <!-- 3. SIGN-IN SCREEN (NO "DEMO" LABELS) -->
+    <section id="screen-signin" class="screen">
+      <div class="signin-header">
+        <div id="signin-logo-mount"></div>
+        <div class="outlet-pill">
+          <span>&#9679;</span> BrewKita Mount Austin, Johor Bahru
+        </div>
+      </div>
+
+      <div class="signin-card">
+        <h2>Welcome Back</h2>
+        <p>Sign in to order fresh coffee delivery across Mount Austin &amp; Johor Bahru.</p>
+
+        <div class="input-group">
+          <label>Email or Mobile Number</label>
+          <input type="text" id="login-id" class="input-field" value="aisyah.rahman@gmail.com" placeholder="e.g. aisyah@gmail.com or +6012-788 4310" />
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" class="input-field" value="••••••••••" placeholder="Enter your password" />
+        </div>
+
+        <button class="btn-primary" onclick="signInMember()">Sign In to BrewKita</button>
+
+        <div class="divider-text">or</div>
+
+        <button class="btn-secondary" onclick="signInGuest()">Continue as Guest</button>
+      </div>
+
+      <p style="text-align:center; font-size:11.5px; color:var(--text-muted);">
+        No. 28, Jalan Austin Heights 8/2, Taman Mount Austin, 81100 Johor Bahru
+      </p>
+    </section>
+
+    <!-- 4. HOME & MENU SCREEN -->
+    <section id="screen-home" class="screen">
+      <div class="topbar">
+        <div class="topbar-row">
+          <div class="location-box" onclick="cycleDeliveryAddress()">
+            <div class="loc-icon">&#128205;</div>
+            <div class="loc-meta">
+              <div class="loc-label">Deliver From Mount Austin JB</div>
+              <div class="loc-value" id="active-address">Austin Heights 8/2, Taman Mount Austin</div>
+            </div>
+          </div>
+          <button class="cart-trigger" onclick="openCart()" aria-label="Open Cart">
+            &#128717;
+            <span class="cart-badge" id="cart-count">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="content-pad">
+        <div class="greeting-row">
+          <div class="greeting-text">
+            <h1 id="greeting-title">Good Day, Aisyah</h1>
+            <p>Brewing live at Mount Austin Flagship &bull; Est. 18–25 mins</p>
+          </div>
+          <div id="header-mini-logo"></div>
+        </div>
+
+        <!-- Promo Banner -->
+        <div class="promo-banner">
+          <div>
+            <span class="promo-tag">MOUNT AUSTIN SPECIAL</span>
+            <h3>15% Off Your First JB Delivery</h3>
+            <p>Applies to all Coffee &amp; Non-Coffee drinks</p>
+            <div class="promo-code-chip" onclick="copyVoucher('BREWKITA15')">
+              &#127915; Code: BREWKITA15 (Tap to Copy)
+            </div>
+          </div>
+          <div class="promo-cup-box">
+            <canvas id="promo-cup-canvas" width="220" height="260"></canvas>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-box">
+          <span>&#128269;</span>
+          <input type="text" id="search-input" placeholder="Search Iced Latte, Matcha, Mocha..." oninput="renderMenu()" />
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="cat-pills">
+          <button class="cat-pill active" data-cat="All" onclick="setCategory('All', this)">All Menu (8)</button>
+          <button class="cat-pill" data-cat="Coffee" onclick="setCategory('Coffee', this)">Coffee-Based (5)</button>
+          <button class="cat-pill" data-cat="Non-Coffee" onclick="setCategory('Non-Coffee', this)">Non-Coffee (3)</button>
+        </div>
+
+        <div class="section-heading">
+          <h2 id="menu-section-title">Signature Menu</h2>
+          <span>Logo Printed on Every Cup</span>
+        </div>
+
+        <div class="menu-grid" id="menu-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. LIVE TRACKING SCREEN -->
+    <section id="screen-tracking" class="screen">
+      <div class="topbar">
+        <div class="topbar-row">
+          <h2 style="font-size:18px; font-weight:800;">Live Order Tracking</h2>
+          <span class="outlet-pill" style="margin:0;">Mount Austin JB</span>
+        </div>
+      </div>
+
+      <div class="content-pad" id="tracking-content"></div>
+    </section>
+
+    <!-- 6. REWARDS & LOYALTY SCREEN -->
+    <section id="screen-rewards" class="screen">
+      <div class="topbar">
+        <div class="topbar-row">
+          <h2 style="font-size:18px; font-weight:800;">BrewPoints &amp; Rewards</h2>
+          <span class="outlet-pill" style="margin:0;" id="points-pill">240 pts</span>
+        </div>
+      </div>
+
+      <div class="content-pad">
+        <div class="promo-banner" style="flex-direction:column; align-items:flex-start;">
+          <div style="display:flex; width:100%; justify-content:space-between; align-items:center;">
+            <span class="promo-tag">BREWKITA MEMBER CARD</span>
+            <div id="member-card-logo"></div>
+          </div>
+          <h3 style="font-size:20px; margin-top:4px;" id="member-card-name">Aisyah Rahman</h3>
+          <p style="margin-bottom:0;">Home Outlet: Taman Mount Austin, 81100 Johor Bahru</p>
+        </div>
+
+        <div class="info-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:15px;">Cup Stamp Card (7 / 10)</strong>
+            <span style="font-size:12px; color:var(--caramel); font-weight:700;">3 more to Free Drink</span>
+          </div>
+          <div class="stamps-grid" id="stamps-grid"></div>
+          <p style="font-size:12px; color:var(--text-muted);">Every cup delivered from BrewKita Mount Austin earns 1 stamp &amp; +30 BrewPoints.</p>
+        </div>
+
+        <div class="info-card">
+          <strong style="font-size:15px; display:block; margin-bottom:10px;">Available Vouchers</strong>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+            <div>
+              <div style="font-weight:800; font-size:13.5px;">BREWKITA15 — 15% Off Order</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">Valid on all Mount Austin deliveries</div>
+            </div>
+            <button class="opt-pill active" onclick="copyVoucher('BREWKITA15')">Copy</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0;">
+            <div>
+              <div style="font-weight:800; font-size:13.5px;">FREEDEL — Free JB Rider Delivery</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">Min. spend RM15.00</div>
+            </div>
+            <button class="opt-pill active" onclick="copyVoucher('FREEDEL')">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. OUTLET & PROFILE SCREEN -->
+    <section id="screen-profile" class="screen">
+      <div class="topbar">
+        <div class="topbar-row">
+          <h2 style="font-size:18px; font-weight:800;">Outlet &amp; Account</h2>
+          <button class="skip-btn" onclick="goScreen('screen-signin')">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="content-pad">
+        <div class="info-card">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            <div id="profile-logo-mount"></div>
+            <div>
+              <h3 style="font-size:16px; font-weight:800;">BrewKita — Mount Austin Flagship</h3>
+              <span style="font-size:12px; color:var(--success); font-weight:700;">&#9679; Open Now &bull; 8:00 AM – 11:00 PM</span>
+            </div>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
+            No. 28, Jalan Austin Heights 8/2, Taman Mount Austin, 81100 Johor Bahru, Johor Darul Ta'zim
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="opt-pill">Taman Mount Austin</span>
+            <span class="opt-pill">Eco Palladium</span>
+            <span class="opt-pill">Taman Daya</span>
+            <span class="opt-pill">Desa Tebrau</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <strong style="font-size:15px; display:block; margin-bottom:10px;">Saved Delivery Addresses (JB)</strong>
+          <div id="address-list"></div>
+        </div>
+
+        <div class="info-card">
+          <strong style="font-size:15px; display:block; margin-bottom:8px;">Recent Order History</strong>
+          <div id="order-history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" id="bottom-nav" style="display:none;">
+      <button class="nav-item active" data-target="screen-home" onclick="switchTab('screen-home', this)">
+        <span class="nav-ico">&#9749;</span>
+        <span>Menu</span>
+      </button>
+      <button class="nav-item" data-target="screen-tracking" onclick="switchTab('screen-tracking', this)">
+        <span class="nav-ico">&#128757;</span>
+        <span>Track</span>
+      </button>
+      <button class="nav-item" data-target="screen-rewards" onclick="switchTab('screen-rewards', this)">
+        <span class="nav-ico">&#11088;</span>
+        <span>Rewards</span>
+      </button>
+      <button class="nav-item" data-target="screen-profile" onclick="switchTab('screen-profile', this)">
+        <span class="nav-ico">&#128205;</span>
+        <span>Outlet</span>
+      </button>
+    </nav>
+
+    <!-- DRINK CUSTOMIZER MODAL -->
+    <div id="custom-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'custom-modal')">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="custom-preview-row">
+          <div class="custom-canvas-box">
+            <canvas id="custom-cup-canvas" width="260" height="300"></canvas>
+          </div>
+          <div>
+            <span class="ob-badge" id="cust-cat">Coffee-Based</span>
+            <h3 style="font-size:18px; font-weight:800;" id="cust-name">Iced Latte</h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin:4px 0 8px;" id="cust-desc">Espresso combined with fresh milk</p>
+            <div style="font-size:17px; font-weight:800; color:var(--forest);" id="cust-unit-price">RM8.90</div>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label"><span>Cup Size</span></div>
+          <div class="option-pills" id="opt-size">
+            <button class="opt-pill active" onclick="selectOpt('size', 'Regular (12oz)', 0, this)">Regular (12oz)</button>
+            <button class="opt-pill" onclick="selectOpt('size', 'Large (16oz)', 2.00, this)">Large (+RM2.00)</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label"><span>Temperature</span></div>
+          <div class="option-pills" id="opt-temp">
+            <button class="opt-pill active" onclick="selectOpt('temp', 'Iced', 0, this)">Iced (Cold Cup)</button>
+            <button class="opt-pill" onclick="selectOpt('temp', 'Hot', 0, this)">Hot</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label"><span>Sugar Level</span></div>
+          <div class="option-pills" id="opt-sugar">
+            <button class="opt-pill active" onclick="selectOpt('sugar', 'Normal (100%)', 0, this)">Normal</button>
+            <button class="opt-pill" onclick="selectOpt('sugar', 'Less Sweet (50%)', 0, this)">Less Sweet</button>
+            <button class="opt-pill" onclick="selectOpt('sugar', 'No Sugar (0%)', 0, this)">No Sugar</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label"><span>Add-Ons (Updates Cup Live)</span></div>
+          <div class="option-pills" id="opt-addons">
+            <button class="opt-pill" onclick="toggleAddon('Whipped Cream', 1.50, this)">Whipped Cream (+RM1.50)</button>
+            <button class="opt-pill" onclick="toggleAddon('Caramel Drizzle', 1.50, this)">Caramel Drizzle (+RM1.50)</button>
+            <button class="opt-pill" onclick="toggleAddon('Extra Espresso Shot', 2.00, this)">Extra Shot (+RM2.00)</button>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px;">
+          <div class="qty-stepper">
+            <button onclick="changeCustQty(-1)">-</button>
+            <span id="cust-qty">1</span>
+            <button onclick="changeCustQty(1)">+</button>
+          </div>
+          <button class="btn-primary" style="flex:1;" onclick="addCustomizedToCart()">
+            Add to Cart &bull; <span id="cust-total-btn">RM8.90</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CART & CHECKOUT DRAWER -->
+    <div id="cart-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'cart-modal')">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="font-size:18px; font-weight:800;">Your BrewKita Bag</h3>
+          <button class="skip-btn" onclick="closeModal('cart-modal')">Close</button>
+        </div>
+
+        <div id="cart-items-list"></div>
+
+        <div style="display:flex; gap:8px; margin:14px 0;">
+          <input type="text" id="voucher-input" class="input-field" placeholder="Voucher code (BREWKITA15 / FREEDEL)" style="padding:10px 12px; font-size:12.5px;" />
+          <button class="btn-primary" style="width:auto; padding:10px 16px; font-size:13px;" onclick="applyVoucher()">Apply</button>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label"><span>Payment Method</span></div>
+          <div class="option-pills" id="pay-methods">
+            <button class="opt-pill active" onclick="selectPay('Touch \'n Go eWallet', this)">TnG eWallet</button>
+            <button class="opt-pill" onclick="selectPay('DuitNow QR', this)">DuitNow QR</button>
+            <button class="opt-pill" onclick="selectPay('FPX Online Banking', this)">FPX</button>
+            <button class="opt-pill" onclick="selectPay('Cash on Delivery', this)">Cash</button>
+          </div>
+        </div>
+
+        <div id="cart-summary-box"></div>
+
+        <button class="btn-primary" style="margin-top:14px;" onclick="placeOrder()">
+          Place Delivery Order &bull; Mount Austin JB
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       AUTHENTIC BREWKITA BRAND LOGO (SVG + CANVAS PAINTER)
+       Matches reference cup-bean outline, handle, saucer & steam
+       ========================================================= */
+    function getBrewKitaLogoSVG(color = "#1C1613", scale = 1) {
+      const w = Math.round(136 * scale);
+      const h = Math.round(86 * scale);
+      return `
+        <svg width="${w}" height="${h}" viewBox="0 0 160 102" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BrewKita Logo">
+          <!-- Rising steam lines -->
+          <path d="M74 28C71 22 76 17 73 11" stroke="${color}" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M82 26C79 19 85 13 81 7" stroke="${color}" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M90 28C88 23 92 18 89 13" stroke="${color}" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Coffee cup body -->
+          <path d="M56 35H100C100 52 91 63 78 63C65 63 56 52 56 35Z" stroke="${color}" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- Coffee bean inside cup -->
+          <ellipse cx="78" cy="48.5" rx="9" ry="12" transform="rotate(-24 78 48.5)" stroke="${color}" stroke-width="3"/>
+          <path d="M73 39C77 45 77 52 83 58" stroke="${color}" stroke-width="2.7" stroke-linecap="round"/>
+          <!-- Cup handle -->
+          <path d="M100 39H106C110.5 39 113.5 42.2 113.5 46.5C113.5 50.8 110.5 54 106 54H98" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Saucer -->
+          <path d="M53 67H103" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Bold Wordmark -->
+          <text x="80" y="92" text-anchor="middle" fill="${color}" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="24" letter-spacing="-0.5">BrewKita</text>
+        </svg>
+      `;
+    }
+
+    function drawBrewKitaLogoOnCanvas(ctx, cx, cy, scale = 1, color = "#191310") {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Steam
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-6, -24);
+      ctx.bezierCurveTo(-9, -30, -3, -34, -6, -40);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(2, -26);
+      ctx.bezierCurveTo(-1, -33, 5, -38, 1, -44);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(9, -24);
+      ctx.bezierCurveTo(7, -29, 11, -33, 8, -38);
+      ctx.stroke();
+
+      // Cup outline
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-22, -18);
+      ctx.lineTo(22, -18);
+      ctx.bezierCurveTo(22, -2, 13, 9, 0, 9);
+      ctx.bezierCurveTo(-13, 9, -22, -2, -22, -18);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Coffee bean inside cup
+      ctx.save();
+      ctx.translate(0, -5);
+      ctx.rotate(-0.42);
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7.5, 10.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.bezierCurveTo(-3, -3, 3, 3, 0, 10);
+      ctx.stroke();
+      ctx.restore();
+
+      // Cup Handle
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(22, -14);
+      ctx.lineTo(27, -14);
+      ctx.arc(27, -7.5, 6.5, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(20, -1);
+      ctx.stroke();
+
+      // Saucer
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-24, 13);
+      ctx.lineTo(24, 13);
+      ctx.stroke();
+
+      // Wordmark
+      ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("BrewKita", 0, 31);
+
+      ctx.restore();
+    }
+
+    /* =========================================================
+       MENU DATA (EXACT NAMES, DESCRIPTIONS & RM PRICES)
+       ========================================================= */
+    const MENU_ITEMS = [
+      {
+        id: "iced-americano",
+        name: "Iced Americano",
+        category: "Coffee",
+        desc: "Espresso with cold water",
+        price: 6.90,
+        palette: { top: "#2C1810", mid: "#4A2818", bot: "#6A3B23", swirl: "#8D5638", ice: true }
+      },
+      {
+        id: "iced-latte",
+        name: "Iced Latte",
+        category: "Coffee",
+        desc: "Espresso combined with fresh milk",
+        price: 8.90,
+        palette: { top: "#7A4B2E", mid: "#C59B76", bot: "#E9D6BE", swirl: "#A7744E", ice: true }
+      },
+      {
+        id: "caramel-macchiato",
+        name: "Caramel Macchiato",
+        category: "Coffee",
+        desc: "Espresso with milk and caramel flavour",
+        price: 10.90,
+        palette: { top: "#6B3A1E", mid: "#D4A373", bot: "#EFE0CC", swirl: "#B96A28", ice: true, caramel: true }
+      },
+      {
+        id: "mocha",
+        name: "Mocha",
+        category: "Coffee",
+        desc: "Coffee combined with chocolate and milk",
+        price: 10.90,
+        palette: { top: "#422318", mid: "#7D4A36", bot: "#B3846C", swirl: "#361910", ice: true }
+      },
+      {
+        id: "cappuccino",
+        name: "Cappuccino",
+        category: "Coffee",
+        desc: "Espresso with steamed milk and foam",
+        price: 9.90,
+        palette: { top: "#F7EFE6", mid: "#B9835A", bot: "#875332", swirl: "#DFC3A8", foam: true }
+      },
+      {
+        id: "chocolate-latte",
+        name: "Chocolate Latte",
+        category: "Non-Coffee",
+        desc: "Rich chocolate milk beverage",
+        price: 9.90,
+        palette: { top: "#3E1F14", mid: "#6D3B28", bot: "#9A624B", swirl: "#2D140C", ice: true }
+      },
+      {
+        id: "matcha-latte",
+        name: "Matcha Latte",
+        category: "Non-Coffee",
+        desc: "Matcha combined with milk",
+        price: 10.90,
+        palette: { top: "#4E7A38", mid: "#8BB168", bot: "#E6E9D8", swirl: "#5E8E43", ice: true }
+      },
+      {
+        id: "strawberry-milk",
+        name: "Strawberry Milk",
+        category: "Non-Coffee",
+        desc: "Refreshing strawberry-flavoured milk",
+        price: 8.90,
+        palette: { top: "#F6D5DC", mid: "#E99EB0", bot: "#C94E6B", swirl: "#D96682", ice: true }
+      }
+    ];
+
+    /* =========================================================
+       PHOTOREALISTIC CUP PHOTOGRAPHY RENDERER (WITH LOGO ON CUP)
+       ========================================================= */
+    function renderRealisticCupPhoto(canvas, drink, opts = {}) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Lush tropical green foliage bokeh backdrop (matches reference photo aesthetic)
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#1A3326");
+      bgGrad.addColorStop(0.5, "#264735");
+      bgGrad.addColorStop(1, "#122119");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft botanical leaves & sunlight bokeh
+      const leaves = [
+        { x: W * 0.12, y: H * 0.18, r: W * 0.34, c: "rgba(56, 102, 74, 0.55)" },
+        { x: W * 0.88, y: H * 0.25, r: W * 0.38, c: "rgba(38, 78, 56, 0.65)" },
+        { x: W * 0.2, y: H * 0.78, r: W * 0.42, c: "rgba(25, 54, 38, 0.7)" },
+        { x: W * 0.82, y: H * 0.82, r: W * 0.35, c: "rgba(69, 118, 86, 0.42)" },
+        { x: W * 0.5, y: H * 0.12, r: W * 0.22, c: "rgba(220, 240, 215, 0.12)" }
+      ];
+      leaves.forEach(l => {
+        const g = ctx.createRadialGradient(l.x, l.y, 4, l.x, l.y, l.r);
+        g.addColorStop(0, l.c);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Subtle leaf vein lines
+      ctx.strokeStyle = "rgba(145, 195, 158, 0.14)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.35);
+      ctx.quadraticCurveTo(W * 0.3, H * 0.28, W * 0.45, 0);
+      ctx.moveTo(W, H * 0.5);
+      ctx.quadraticCurveTo(W * 0.7, H * 0.42, W * 0.65, H * 0.1);
+      ctx.stroke();
+
+      // Cup geometry
+      const cx = W * 0.5;
+      const topY = H * 0.25;
+      const botY = H * 0.88;
+      const topW = W * 0.48;
+      const botW = W * 0.35;
+      const isHot = opts.temp === "Hot";
+
+      // Drop shadow behind cup
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 14, 10, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(cx, botY + 8, botW * 0.58, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Helper cup path
+      function traceCupBody() {
+        ctx.beginPath();
+        ctx.moveTo(cx - topW / 2, topY);
+        ctx.lineTo(cx + topW / 2, topY);
+        ctx.lineTo(cx + botW / 2, botY - 12);
+        ctx.quadraticCurveTo(cx + botW / 2, botY, cx + botW / 2 - 12, botY);
+        ctx.lineTo(cx - botW / 2 + 12, botY);
+        ctx.quadraticCurveTo(cx - botW / 2, botY, cx - botW / 2, botY - 12);
+        ctx.closePath();
+      }
+
+      // 2. Drink Liquid Fill inside Cup
+      ctx.save();
+      traceCupBody();
+      ctx.clip();
+
+      const p = drink.palette;
+      const liqGrad = ctx.createLinearGradient(0, topY, 0, botY);
+      liqGrad.addColorStop(0, p.top);
+      liqGrad.addColorStop(0.48, p.mid);
+      liqGrad.addColorStop(1, p.bot);
+      ctx.fillStyle = liqGrad;
+      ctx.fillRect(cx - topW, topY, topW * 2, botY - topY + 10);
+
+      // Realistic marbled milk / espresso / caramel swirls
+      ctx.fillStyle = p.swirl;
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.moveTo(cx - topW / 2, topY + (botY - topY) * 0.25);
+      ctx.bezierCurveTo(cx - 10, topY + 55, cx + 22, topY + 30, cx + topW / 2, topY + 65);
+      ctx.lineTo(cx + topW / 2, topY + 115);
+      ctx.bezierCurveTo(cx + 12, topY + 85, cx - 18, topY + 125, cx - topW / 2, topY + 95);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Caramel drizzle walls if Caramel Macchiato or add-on selected
+      if (p.caramel || (opts.addons && opts.addons.includes("Caramel Drizzle"))) {
+        ctx.strokeStyle = "rgba(166, 84, 18, 0.72)";
+        ctx.lineWidth = 4;
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + i * 18, topY + 14);
+          ctx.quadraticCurveTo(cx + i * 14 + 6, topY + 52, cx + i * 12, topY + 92);
+          ctx.stroke();
+        }
+      }
+
+      // Ice Cubes (unless Hot)
+      if (!isHot) {
+        const cubes = [
+          { x: cx - 26, y: topY + 18, s: 24, r: 0.2 },
+          { x: cx + 8, y: topY + 15, s: 26, r: -0.25 },
+          { x: cx - 10, y: topY + 34, s: 22, r: 0.45 },
+          { x: cx + 22, y: topY + 36, s: 20, r: -0.15 }
+        ];
+        cubes.forEach(c => {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.r);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(-c.s / 2, -c.s / 2, c.s, c.s, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // Cream foam / Whipped Cream top layer
+      if (p.foam || (opts.addons && opts.addons.includes("Whipped Cream"))) {
+        const foamGrad = ctx.createLinearGradient(0, topY, 0, topY + 34);
+        foamGrad.addColorStop(0, "#FFFDF9");
+        foamGrad.addColorStop(1, "rgba(245, 234, 220, 0.2)");
+        ctx.fillStyle = foamGrad;
+        ctx.fillRect(cx - topW, topY, topW * 2, 34);
+      }
+
+      // Cup horizontal bottom ribs (realistic clear takeaway cup detail)
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.lineWidth = 2;
+      [botY - 22, botY - 14].forEach(ry => {
+        ctx.beginPath();
+        ctx.moveTo(cx - botW / 2, ry);
+        ctx.lineTo(cx + botW / 2, ry);
+        ctx.stroke();
+      });
+
+      // 3. PRINTED BREWKITA LOGO DIRECTLY ON EVERY CUP
+      const logoScale = Math.min(W, H) / 290;
+      const darkTextDrinks = ["iced-americano", "mocha", "chocolate-latte"];
+      const logoColor = darkTextDrinks.includes(drink.id) ? "#FFF8EE" : "#18120F";
+      drawBrewKitaLogoOnCanvas(ctx, cx, topY + (botY - topY) * 0.54, logoScale, logoColor);
+
+      // 4. Glossy Glass/Plastic Specular Highlights & Cold Condensation Droplets
+      const gloss = ctx.createLinearGradient(cx - topW / 2, 0, cx + topW / 2, 0);
+      gloss.addColorStop(0, "rgba(255,255,255,0.34)");
+      gloss.addColorStop(0.16, "rgba(255,255,255,0.06)");
+      gloss.addColorStop(0.84, "rgba(255,255,255,0.04)");
+      gloss.addColorStop(1, "rgba(255,255,255,0.28)");
+      ctx.fillStyle = gloss;
+      ctx.fillRect(cx - topW, topY, topW * 2, botY - topY);
+
+      if (!isHot) {
+        const drops = [
+          [-34, 48, 2.6], [-28, 86, 2.1], [-36, 128, 3.0],
+          [32, 54, 2.4], [38, 96, 2.9], [29, 134, 2.0],
+          [-14, 146, 2.3], [16, 142, 2.5]
+        ];
+        drops.forEach(([dx, dy, r]) => {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.beginPath();
+          ctx.arc(cx + dx, topY + dy, r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+
+      // 5. Clear Plastic Flat/Sip Lid & Rim
+      ctx.save();
+      ctx.fillStyle = "rgba(245, 250, 248, 0.42)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.lineWidth = 2;
+
+      // Lid dome
+      ctx.beginPath();
+      ctx.moveTo(cx - topW * 0.52, topY - 4);
+      ctx.lineTo(cx - topW * 0.45, topY - 18);
+      ctx.lineTo(cx + topW * 0.45, topY - 18);
+      ctx.lineTo(cx + topW * 0.52, topY - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sip spout
+      ctx.beginPath();
+      ctx.roundRect(cx - topW * 0.34, topY - 26, 16, 9, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Lid rim
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.beginPath();
+      ctx.roundRect(cx - topW * 0.55, topY - 6, topW * 1.1, 7, 4);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* =========================================================
+       APP STATE & INTERACTION LOGIC
+       ========================================================= */
+    const JB_ADDRESSES = [
+      "No. 14, Jalan Austin Heights 8/2, Taman Mount Austin, JB",
+      "Suite 05-12, Eco Palladium, Jalan Ekoflora 7, JB",
+      "No. 42, Jalan Sagu 18, Taman Daya, 81100 Johor Bahru",
+      "No. 9, Jalan Harmonium 23/12, Taman Desa Tebrau, JB"
+    ];
+
+    const ONBOARDING_SLIDES = [
+      {
+        badge: "MOUNT AUSTIN, JB",
+        title: "Freshly Brewed in Taman Mount Austin",
+        desc: "Small-batch espresso and ceremonial matcha handcrafted to order at Jalan Austin Heights 8/2.",
+        drinkIdx: 1
+      },
+      {
+        badge: "SIGNATURE CRAFT",
+        title: "Every Cup Stamped With BrewKita Pride",
+        desc: "Customize sweetness, ice, espresso shots, and toppings with a live cup preview before ordering.",
+        drinkIdx: 2
+      },
+      {
+        badge: "EXPRESS JB RIDER",
+        title: "Delivered Chilled Across Johor Bahru",
+        desc: "Insulated thermal carriers keep your iced drinks frosty from Mount Austin straight to your doorstep.",
+        drinkIdx: 6
+      }
+    ];
+
+    let state = {
+      userName: "Aisyah Rahman",
+      isGuest: false,
+      obIndex: 0,
+      addressIndex: 0,
+      category: "All",
+      cart: [],
+      voucher: null,
+      payment: "Touch 'n Go eWallet",
+      points: 240,
+      stamps: 7,
+      activeOrder: null,
+      orderStep: 1,
+      history: [
+        { id: "BK-8812", items: "2x Iced Latte, 1x Matcha Latte", total: "RM31.70", date: "Yesterday, 3:15 PM", outlet: "Mount Austin JB" }
+      ],
+      custom: {
+        drink: null,
+        size: "Regular (12oz)",
+        sizePrice: 0,
+        temp: "Iced",
+        sugar: "Normal (100%)",
+        addons: [],
+        addonPrice: 0,
+        qty: 1
+      }
+    };
+
+    /* =========================================================
+       INITIALIZATION
+       ========================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("splash-logo-mount").innerHTML = getBrewKitaLogoSVG("#FFFFFF", 1.25);
+      document.getElementById("ob-top-logo").innerHTML = getBrewKitaLogoSVG("#1C1613", 0.62);
+      document.getElementById("signin-logo-mount").innerHTML = getBrewKitaLogoSVG("#1C1613", 1.05);
+      document.getElementById("header-mini-logo").innerHTML = getBrewKitaLogoSVG("#1C1613", 0.56);
+      document.getElementById("member-card-logo").innerHTML = getBrewKitaLogoSVG("#FFFFFF", 0.55);
+      document.getElementById("profile-logo-mount").innerHTML = getBrewKitaLogoSVG("#1C1613", 0.65);
+
+      renderOnboardingSlide();
+      renderRealisticCupPhoto(document.getElementById("promo-cup-canvas"), MENU_ITEMS[2]);
+      renderMenu();
+      renderRewards();
+      renderProfile();
+
+      setTimeout(() => {
+        goScreen("screen-onboarding");
+      }, 1850);
+    });
+
+    function goScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+
+      const appScreens = ["screen-home", "screen-tracking", "screen-rewards", "screen-profile"];
+      const nav = document.getElementById("bottom-nav");
+      if (appScreens.includes(screenId)) {
+        nav.style.display = "flex";
+        document.querySelectorAll(".nav-item").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.target === screenId);
+        });
+      } else {
+        nav.style.display = "none";
+      }
+    }
+
+    function switchTab(screenId, el) {
+      goScreen(screenId);
+      if (screenId === "screen-tracking") renderTracking();
+      if (screenId === "screen-rewards") renderRewards();
+      if (screenId === "screen-profile") renderProfile();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    /* =========================================================
+       ONBOARDING & SIGN IN
+       ========================================================= */
+    function renderOnboardingSlide() {
+      const slide = ONBOARDING_SLIDES[state.obIndex];
+      document.getElementById("ob-badge").textContent = slide.badge;
+      document.getElementById("ob-title").textContent = slide.title;
+      document.getElementById("ob-desc").textContent = slide.desc;
+      document.getElementById("ob-next-btn").textContent =
+        state.obIndex === ONBOARDING_SLIDES.length - 1 ? "Get Started" : "Continue";
+
+      document.querySelectorAll("#ob-dots .ob-dot").forEach((d, idx) => {
+        d.classList.toggle("active", idx === state.obIndex);
+      });
+
+      renderRealisticCupPhoto(document.getElementById("ob-canvas"), MENU_ITEMS[slide.drinkIdx]);
+    }
+
+    function nextOnboarding() {
+      if (state.obIndex < ONBOARDING_SLIDES.length - 1) {
+        state.obIndex++;
+        renderOnboardingSlide();
+      } else {
+        goScreen("screen-signin");
+      }
+    }
+
+    function signInMember() {
+      const raw = document.getElementById("login-id").value.trim();
+      const first = raw ? raw.split("@")[0].split(".")[0] : "Aisyah";
+      const formatted = first.charAt(0).toUpperCase() + first.slice(1);
+      state.userName = formatted || "Aisyah";
+      state.isGuest = false;
+      updateUserDisplays();
+      goScreen("screen-home");
+      showToast(`Welcome back, ${state.userName}!`);
+    }
+
+    function signInGuest() {
+      state.userName = "Guest";
+      state.isGuest = true;
+      updateUserDisplays();
+      goScreen("screen-home");
+      showToast("Browsing Mount Austin Menu");
+    }
+
+    function updateUserDisplays() {
+      document.getElementById("greeting-title").textContent = `Good Day, ${state.userName}`;
+      document.getElementById("member-card-name").textContent = state.isGuest ? "BrewKita Guest" : state.userName;
+    }
+
+    function cycleDeliveryAddress() {
+      state.addressIndex = (state.addressIndex + 1) % JB_ADDRESSES.length;
+      document.getElementById("active-address").textContent = JB_ADDRESSES[state.addressIndex];
+      showToast("Delivery address updated");
+    }
+
+    /* =========================================================
+       MENU RENDERING & DRINK CUSTOMIZER
+       ========================================================= */
+    function setCategory(cat, btn) {
+      state.category = cat;
+      document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("menu-section-title").textContent =
+        cat === "All" ? "Signature Menu" : `${cat}-Based Beverages`;
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const q = document.getElementById("search-input").value.toLowerCase().trim();
+      const grid = document.getElementById("menu-grid");
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchCat = state.category === "All" || item.category === state.category;
+        const matchQ = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="drink-card" onclick="openCustomizer('${item.id}')">
+          <div>
+            <div class="drink-photo-wrap">
+              <canvas id="cup-card-${item.id}" width="320" height="352"></canvas>
+              <span class="drink-cat-badge">${item.category}</span>
+            </div>
+            <div class="drink-title">${item.name}</div>
+            <div class="drink-desc">${item.desc}</div>
+          </div>
+          <div class="drink-bottom">
+            <span class="drink-price">RM${item.price.toFixed(2)}</span>
+            <button class="add-mini-btn" onclick="event.stopPropagation(); quickAdd('${item.id}')" aria-label="Quick Add">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      filtered.forEach(item => {
+        renderRealisticCupPhoto(document.getElementById(`cup-card-${item.id}`), item);
+      });
+    }
+
+    function quickAdd(drinkId) {
+      const drink = MENU_ITEMS.find(d => d.id === drinkId);
+      state.cart.push({
+        uid: Date.now() + Math.random(),
+        drink,
+        size: "Regular (12oz)",
+        temp: "Iced",
+        sugar: "Normal (100%)",
+        addons: [],
+        unitPrice: drink.price,
+        qty: 1
+      });
+      updateCartBadge();
+      showToast(`Added ${drink.name} to bag`);
+    }
+
+    function openCustomizer(drinkId) {
+      const drink = MENU_ITEMS.find(d => d.id === drinkId);
+      state.custom = {
+        drink,
+        size: "Regular (12oz)",
+        sizePrice: 0,
+        temp: "Iced",
+        sugar: "Normal (100%)",
+        addons: [],
+        addonPrice: 0,
+        qty: 1
+      };
+
+      document.getElementById("cust-cat").textContent = `${drink.category}-Based`;
+      document.getElementById("cust-name").textContent = drink.name;
+      document.getElementById("cust-desc").textContent = drink.desc;
+      document.getElementById("cust-unit-price").textContent = `RM${drink.price.toFixed(2)}`;
+      document.getElementById("cust-qty").textContent = "1";
+
+      // Reset option pills
+      ["opt-size", "opt-temp", "opt-sugar"].forEach(groupId => {
+        const pills = document.querySelectorAll(`#${groupId} .opt-pill`);
+        pills.forEach((p, idx) => p.classList.toggle("active", idx === 0));
+      });
+      document.querySelectorAll("#opt-addons .opt-pill").forEach(p => p.classList.remove("active"));
+
+      updateCustomPreview();
+      document.getElementById("custom-modal").classList.add("open");
+    }
+
+    function selectOpt(key, val, price, el) {
+      el.parentElement.querySelectorAll(".opt-pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      state.custom[key] = val;
+      if (key === "size") state.custom.sizePrice = price;
+      updateCustomPreview();
+    }
+
+    function toggleAddon(name, price, el) {
+      el.classList.toggle("active");
+      const idx = state.custom.addons.indexOf(name);
+      if (idx > -1) {
+        state.custom.addons.splice(idx, 1);
+        state.custom.addonPrice -= price;
+      } else {
+        state.custom.addons.push(name);
+        state.custom.addonPrice += price;
+      }
+      updateCustomPreview();
+    }
+
+    function changeCustQty(delta) {
+      state.custom.qty = Math.max(1, state.custom.qty + delta);
+      document.getElementById("cust-qty").textContent = state.custom.qty;
+      updateCustomPreview();
+    }
+
+    function updateCustomPreview() {
+      const c = state.custom;
+      const unit = c.drink.price + c.sizePrice + c.addonPrice;
+      const total = unit * c.qty;
+      document.getElementById("cust-total-btn").textContent = `RM${total.toFixed(2)}`;
+      renderRealisticCupPhoto(document.getElementById("custom-cup-canvas"), c.drink, {
+        temp: c.temp,
+        addons: c.addons
+      });
+    }
+
+    function addCustomizedToCart() {
+      const c = state.custom;
+      const unitPrice = c.drink.price + c.sizePrice + c.addonPrice;
+      state.cart.push({
+        uid: Date.now() + Math.random(),
+        drink: c.drink,
+        size: c.size,
+        temp: c.temp,
+        sugar: c.sugar,
+        addons: [...c.addons],
+        unitPrice,
+        qty: c.qty
+      });
+      updateCartBadge();
+      closeModal("custom-modal");
+      showToast(`Added ${c.qty}x ${c.drink.name}`);
+    }
+
+    /* =========================================================
+       CART, VOUCHERS & CHECKOUT
+       ========================================================= */
+    function updateCartBadge() {
+      const count = state.cart.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById("cart-count").textContent = count;
+    }
+
+    function openCart() {
+      renderCart();
+      document.getElementById("cart-modal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeModalOnBg(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function copyVoucher(code) {
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+      document.getElementById("voucher-input").value = code;
+      showToast(`Voucher ${code} copied!`);
+    }
+
+    function applyVoucher() {
+      const code = document.getElementById("voucher-input").value.trim().toUpperCase();
+      if (code === "BREWKITA15" || code === "FREEDEL") {
+        state.voucher = code;
+        showToast(`Applied ${code}!`);
+        renderCart();
+      } else {
+        showToast("Try BREWKITA15 or FREEDEL");
+      }
+    }
+
+    function selectPay(method, el) {
+      state.payment = method;
+      el.parentElement.querySelectorAll(".opt-pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function removeCartItem(uid) {
+      state.cart = state.cart.filter(i => i.uid !== uid);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = document.getElementById("cart-items-list");
+      const sumBox = document.getElementById("cart-summary-box");
+
+      if (state.cart.length === 0) {
+        list.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px 0; font-size:13.5px;">Your bag is empty. Pick a freshly brewed drink from Mount Austin!</p>`;
+        sumBox.innerHTML = "";
+        return;
+      }
+
+      list.innerHTML = state.cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:800; font-size:14px;">${item.qty}x ${item.drink.name}</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">
+              ${item.size} &bull; ${item.temp} &bull; ${item.sugar}
+              ${item.addons.length ? `<br>+ ${item.addons.join(", ")}` : ""}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800; font-size:13.5px;">RM${(item.unitPrice * item.qty).toFixed(2)}</div>
+            <button style="background:none; border:none; color:var(--danger); font-size:11px; font-weight:700; cursor:pointer; margin-top:3px;" onclick="removeCartItem(${item.uid})">Remove</button>
+          </div>
+        </div>
+      `).join("");
+
+      const subtotal = state.cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      let delivery = 4.00;
+      let discount = 0;
+
+      if (state.voucher === "BREWKITA15") discount = subtotal * 0.15;
+      if (state.voucher === "FREEDEL" && subtotal >= 15) delivery = 0;
+
+      const total = Math.max(0, subtotal - discount + delivery);
+
+      sumBox.innerHTML = `
+        <div class="summary-row"><span>Subtotal</span><span>RM${subtotal.toFixed(2)}</span></div>
+        <div class="summary-row"><span>Mount Austin Rider Delivery</span><span>${delivery === 0 ? "FREE" : "RM" + delivery.toFixed(2)}</span></div>
+        ${discount > 0 ? `<div class="summary-row" style="color:var(--success); font-weight:700;"><span>Voucher (${state.voucher})</span><span>-RM${discount.toFixed(2)}</span></div>` : ""}
+        <div class="summary-row total"><span>Total (${state.payment})</span><span>RM${total.toFixed(2)}</span></div>
+      `;
+    }
+
+    function placeOrder() {
+      if (state.cart.length === 0) {
+        showToast("Please add at least one drink");
+        return;
+      }
+      const subtotal = state.cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      const delivery = (state.voucher === "FREEDEL" && subtotal >= 15) ? 0 : 4.00;
+      const discount = state.voucher === "BREWKITA15" ? subtotal * 0.15 : 0;
+      const total = subtotal - discount + delivery;
+      const cupsCount = state.cart.reduce((s, i) => s + i.qty, 0);
+
+      const orderSummary = state.cart.map(i => `${i.qty}x ${i.drink.name}`).join(", ");
+      const orderId = "BK-" + Math.floor(1000 + Math.random() * 9000);
+
+      state.activeOrder = {
+        id: orderId,
+        items: orderSummary,
+        total: `RM${total.toFixed(2)}`,
+        address: JB_ADDRESSES[state.addressIndex],
+        payment: state.payment,
+        rider: "Hafiz Zulkifli (JDT 4829)"
+      };
+      state.orderStep = 1;
+      state.points += cupsCount * 30;
+      state.stamps = Math.min(10, state.stamps + cupsCount);
+      state.history.unshift({
+        id: orderId,
+        items: orderSummary,
+        total: `RM${total.toFixed(2)}`,
+        date: "Just now",
+        outlet: "Mount Austin JB"
+      });
+
+      state.cart = [];
+      updateCartBadge();
+      closeModal("cart-modal");
+      goScreen("screen-tracking");
+      renderTracking();
+      showToast("Order sent to BrewKita Mount Austin!");
+    }
+
+    /* =========================================================
+       LIVE TRACKING (MOUNT AUSTIN JB MAP), REWARDS & PROFILE
+       ========================================================= */
+    function advanceOrderStep() {
+      if (state.orderStep < 4) {
+        state.orderStep++;
+        renderTracking();
+      } else {
+        showToast("Order delivered! Enjoy your BrewKita!");
+      }
+    }
+
+    function renderTracking() {
+      const box = document.getElementById("tracking-content");
+      if (!state.activeOrder) {
+        box.innerHTML = `
+          <div class="info-card" style="text-align:center; padding:28px 18px;">
+            <div style="font-size:34px; margin-bottom:8px;">&#9749;</div>
+            <h3 style="font-size:17px; font-weight:800; margin-bottom:6px;">No Active Delivery Yet</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Order from our Mount Austin, JB flagship to track your rider live.</p>
+            <button class="btn-primary" onclick="goScreen('screen-home')">Browse BrewKita Menu</button>
+          </div>
+        `;
+        return;
+      }
+
+      const o = state.activeOrder;
+      const steps = [
+        { title: "Order Confirmed at Mount Austin Flagship", sub: "Jalan Austin Heights 8/2 received your order" },
+        { title: "Barista Crafting Your Drinks", sub: "Printing BrewKita cup seal & pulling fresh espresso" },
+        { title: "Rider Picked Up Order", sub: `${o.rider} en route via Jalan Mutiara Emas` },
+        { title: "Delivered to Your Doorstep", sub: o.address }
+      ];
+
+      box.innerHTML = `
+        <div class="info-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <span style="font-size:11px; font-weight:800; color:var(--caramel);">ORDER ${o.id}</span>
+              <h3 style="font-size:16px; font-weight:800;">${steps[state.orderStep - 1].title}</h3>
+            </div>
+            <span class="ob-badge" style="margin:0;">${state.orderStep === 4 ? "Arrived" : "15–20 min"}</span>
+          </div>
+
+          <!-- Mount Austin JB Vector Delivery Map -->
+          <div class="map-box">
+            <svg width="100%" height="100%" viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg">
+              <rect width="380" height="185" fill="#E7EFE9"/>
+              <path d="M0 45 H380 M0 130 H380 M95 0 V185 M275 0 V185" stroke="#FFFFFF" stroke-width="12"/>
+              <path d="M55 140 Q 170 95, 315 52" stroke="#1E3A2F" stroke-width="4" stroke-dasharray="7 6" fill="none"/>
+              <text x="14" y="38" fill="#5D7467" font-size="9" font-weight="700">JALAN AUSTIN HEIGHTS 8/2</text>
+              <text x="180" y="124" fill="#5D7467" font-size="9" font-weight="700">TAMAN MOUNT AUSTIN, JB</text>
+              <!-- Outlet Pin -->
+              <circle cx="55" cy="140" r="11" fill="#231712"/>
+              <text x="55" y="144" text-anchor="middle" fill="#FFF" font-size="10" font-weight="800">BK</text>
+              <!-- Destination Pin -->
+              <circle cx="315" cy="52" r="11" fill="#B87333"/>
+              <text x="315" y="56" text-anchor="middle" fill="#FFF" font-size="10" font-weight="800">JB</text>
+              <!-- Moving Rider Dot -->
+              <circle cx="${55 + (state.orderStep - 1) * 86}" cy="${140 - (state.orderStep - 1) * 29}" r="9" fill="#1F7A4C" stroke="#FFF" stroke-width="2.5"/>
+            </svg>
+          </div>
+
+          ${steps.map((st, idx) => {
+            const num = idx + 1;
+            const cls = num < state.orderStep ? "done" : (num === state.orderStep ? "current" : "");
+            return `
+              <div class="step-row">
+                <div class="step-dot ${cls}">${num < state.orderStep ? "&#10003;" : num}</div>
+                <div>
+                  <div style="font-size:13px; font-weight:800; color:${num <= state.orderStep ? "var(--espresso)" : "var(--text-muted)"};">${st.title}</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">${st.sub}</div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+
+          <button class="btn-secondary" style="margin-top:10px;" onclick="advanceOrderStep()">
+            ${state.orderStep < 4 ? "Advance Delivery Status" : "Order Completed"}
+          </button>
+        </div>
+
+        <div class="info-card">
+          <strong style="font-size:14px; display:block; margin-bottom:6px;">Order Receipt Summary</strong>
+          <div style="font-size:12.5px; color:var(--text-muted);">${o.items}</div>
+          <div style="font-size:13.5px; font-weight:800; margin-top:6px;">Paid ${o.total} via ${o.payment}</div>
+        </div>
+      `;
+    }
+
+    function renderRewards() {
+      document.getElementById("points-pill").textContent = `${state.points} pts`;
+      const grid = document.getElementById("stamps-grid");
+      let html = "";
+      for (let i = 1; i <= 10; i++) {
+        const filled = i <= state.stamps;
+        html += `<div class="stamp-slot ${filled ? "filled" : ""}">${filled ? "&#9749;" : i}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderProfile() {
+      document.getElementById("address-list").innerHTML = JB_ADDRESSES.map((addr, i) => `
+        <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:12.5px; display:flex; justify-content:space-between; align-items:center;">
+          <span>${addr}</span>
+          ${i === state.addressIndex ? `<span class="ob-badge" style="margin:0;">Active</span>` : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("order-history-list").innerHTML = state.history.map(h => `
+        <div style="padding:9px 0; border-bottom:1px solid var(--border); font-size:12.5px;">
+          <div style="display:flex; justify-content:space-between; font-weight:800;">
+            <span>${h.id} &bull; ${h.outlet}</span>
+            <span>${h.total}</span>
+          </div>
+          <div style="color:var(--text-muted); margin-top:2px;">${h.items} (${h.date})</div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
